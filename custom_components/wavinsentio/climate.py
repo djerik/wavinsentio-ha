@@ -10,6 +10,7 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from wavinsentio.wavinsentio import HCMode, Room, StandbyMode, VacationMode
 
@@ -141,11 +142,11 @@ class WavinSentioClimateEntity(CoordinatorEntity, ClimateEntity):
     async def async_set_preset_mode(self, preset_mode):
         """Set new target preset mode."""
         if preset_mode not in PRESET_MODES:
-            raise ValueError(f"Invalid preset mode: {preset_mode}")
+            raise ServiceValidationError(f"Invalid preset mode: {preset_mode}")
         if self._dataservice.get_device().lastConfig.sentio.standbyMode == StandbyMode.STANDBY_MODE_ON:
-            raise ValueError("Device is in standby mode, cannot set preset.")
+            raise ServiceValidationError("Device is in standby mode, cannot set preset.")
         if preset_mode == "Vacation" and self._dataservice.get_device().lastConfig.sentio.vacationSettings.vacationMode != VacationMode.VACATION_MODE_ON:
-            raise ValueError("Device is not in vacation mode, cannot set preset.")
+            raise ServiceValidationError("Device is not in vacation mode, cannot set preset.")
         if preset_mode == "Vacation":
             await self._dataservice.turn_on_vacation_mode_room(
                 self._room_id
@@ -165,7 +166,6 @@ class WavinSentioClimateEntity(CoordinatorEntity, ClimateEntity):
                             )
                             break
                     break
-        await self.coordinator.async_request_refresh()
 
     @property
     def is_on(self):
@@ -180,14 +180,13 @@ class WavinSentioClimateEntity(CoordinatorEntity, ClimateEntity):
     async def async_set_temperature(self, **kwargs):
         """Set new target temperatures."""
         if self._dataservice.get_device().lastConfig.sentio.vacationSettings.vacationMode == VacationMode.VACATION_MODE_ON:
-            raise ValueError("Device is in vacation mode, cannot set temperature.")
+            raise ServiceValidationError("Device is in vacation mode, cannot set temperature.")
         if self._dataservice.get_device().lastConfig.sentio.standbyMode == StandbyMode.STANDBY_MODE_ON:
-            raise ValueError("Device is in standby mode, cannot set temperature.")
+            raise ServiceValidationError("Device is in standby mode, cannot set temperature.")
         if kwargs.get(ATTR_TEMPERATURE) is not None:
             await self._dataservice.set_new_temperature(
                 self._room_id, kwargs.get(ATTR_TEMPERATURE)
             )
-            await self.coordinator.async_request_refresh()
 
     @property
     def hvac_action(self):
@@ -215,7 +214,7 @@ class WavinSentioClimateEntity(CoordinatorEntity, ClimateEntity):
 
     async def async_set_hvac_mode(self, hvac_mode):
         """Set new target hvac mode."""
-        raise ValueError("You cannot set the HVAC mode directly.")
+        raise ServiceValidationError("You cannot set the HVAC mode directly.")
 
     @property
     def unique_id(self):

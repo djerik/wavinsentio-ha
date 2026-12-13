@@ -48,7 +48,6 @@ class WavinSentioHCModeSelect(CoordinatorEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         """Change the heating/cooling mode."""
         await self._dataservice.set_hc_mode(self._mode_by_option[option])
-        await self.coordinator.async_request_refresh()
 
     @property
     def unique_id(self) -> str:
