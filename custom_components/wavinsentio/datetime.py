@@ -48,7 +48,7 @@ class WavinSentioVacationUntilEntity(CoordinatorEntity, DateTimeEntity):
 
     @property
     def native_value(self):
-        """Return the current 'Vacation Mode Until' datetime value for the device."""
+        """Return the vacation end date, or None if the device has none."""
         return self._dataservice.get_device().lastConfig.sentio.vacationSettings.vacationModeUntil
 
     async def async_set_value(self, value):
@@ -59,8 +59,6 @@ class WavinSentioVacationUntilEntity(CoordinatorEntity, DateTimeEntity):
 
         """
         await self._dataservice.set_vacation_mode_until(value)
-        self._attr_native_value = value
-        self.async_write_ha_state()
 
     @property
     def device_info(self) -> DeviceInfo:
