@@ -134,7 +134,7 @@ class WavinSentioRoomHeatingSensor(CoordinatorEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return true while the room is being heated."""
         room = self._dataservice.get_room(self._room_id)
-        if room is None:
+        if room is None or room.temperatureState is None:
             return None
         return room.temperatureState == "TEMPERATURE_STATE_HEATING"
 
