@@ -37,6 +37,13 @@
       },
       "frost_protection": {
         "name": "Frost protection"
+      },
+      "heating": {
+        "name": "Heating",
+        "state": {
+          "on": "Heating",
+          "off": "Idle"
+        }
       }
     },
     "select": {

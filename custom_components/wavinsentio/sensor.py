@@ -1,4 +1,4 @@
-"""Wavin Sentio sensor platform: room temperature/humidity/floor temperature and outdoor temperature."""
+"""Wavin Sentio sensor platform: room temperature/humidity/floor temperature/setpoint and outdoor temperature."""
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -14,12 +14,13 @@ from wavinsentio.wavinsentio import OutdoorTemperatureSensor, Room
 from . import WavinSentioDataCoordinator
 from .const import CONF_DEVICE_NAME, DOMAIN
 
-ROOM_MEASUREMENTS = ["airTemperature", "humidity", "floorTemperature"]
+ROOM_MEASUREMENTS = ["airTemperature", "humidity", "floorTemperature", "setpointTemperature"]
 
 MEASUREMENT_NAMES = {
     "airTemperature": "Temperature",
     "humidity": "Humidity",
     "floorTemperature": "Floor Temperature",
+    "setpointTemperature": "Setpoint Temperature",
 }
 
 
@@ -88,7 +89,7 @@ async def _async_migrate_outdoor_ids(hass: HomeAssistant, entry, device_name: st
 
 
 class WavinSentioRoomSensor(CoordinatorEntity, SensorEntity):
-    """Representation of a Wavin Sentio room sensor (temperature or humidity)."""
+    """Representation of a Wavin Sentio room sensor (temperature, humidity or setpoint)."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
 
