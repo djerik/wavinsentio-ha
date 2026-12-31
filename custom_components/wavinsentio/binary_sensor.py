@@ -1,4 +1,4 @@
-"""Binary sensor platform for Wavin Sentio room notifications."""
+"""Binary sensor platform for Wavin Sentio room notifications and heating state."""
 
 from dataclasses import dataclass
 
@@ -47,13 +47,18 @@ NOTIFICATIONS = (
 
 
 async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities):
-    """Set up the notification binary sensors for every room."""
+    """Set up the notification and heating binary sensors for every room."""
     dataservice = hass.data[DOMAIN].get("coordinator" + entry.data[CONF_DEVICE_NAME])
-    async_add_entities(
+    entities: list[BinarySensorEntity] = [
         WavinSentioRoomNotificationSensor(dataservice, room, description)
         for room in dataservice.get_rooms()
         for description in NOTIFICATIONS
+    ]
+    entities.extend(
+        WavinSentioRoomHeatingSensor(dataservice, room)
+        for room in dataservice.get_rooms()
     )
+    async_add_entities(entities)
 
 
 class WavinSentioRoomNotificationSensor(CoordinatorEntity, BinarySensorEntity):
@@ -98,6 +103,40 @@ class WavinSentioRoomNotificationSensor(CoordinatorEntity, BinarySensorEntity):
         if notification is None:
             return {}
         return {"since": notification.timestamp}
+
+    @property
+    def device_info(self):
+        """Return device information, shared with the room's other entities."""
+        return {
+            "identifiers": {(DOMAIN, self._room_id)},
+            "name": self._room_name,
+            "manufacturer": "Wavin",
+            "model": "Sentio",
+        }
+
+
+class WavinSentioRoomHeatingSensor(CoordinatorEntity, BinarySensorEntity):
+    """Binary sensor that is on while the room is being heated."""
+
+    _attr_device_class = BinarySensorDeviceClass.HEAT
+    _attr_has_entity_name = True
+    _attr_translation_key = "heating"
+
+    def __init__(self, dataservice: WavinSentioDataCoordinator, room: Room) -> None:
+        """Initialize the binary sensor."""
+        super().__init__(dataservice)
+        self._dataservice = dataservice
+        self._room_id = room.id
+        self._room_name = room.titlePersonalized
+        self._attr_unique_id = f"{dataservice.device_name}-{room.id}-heating"
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return true while the room is being heated."""
+        room = self._dataservice.get_room(self._room_id)
+        if room is None or room.temperatureState is None:
+            return None
+        return room.temperatureState == "TEMPERATURE_STATE_HEATING"
 
     @property
     def device_info(self):

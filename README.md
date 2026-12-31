@@ -17,8 +17,8 @@ It will automatically add all the thermostats to your Home Assistant installatio
 ## Entities
 For each room:
 - A thermostat (climate entity) with target temperature and presets. Floor temperature, air temperature and dehumidifier state are available as attributes.
-- Sensors for temperature, humidity and floor temperature, when the room reports them.
-- Binary sensors for low battery, sensor lost and frost protection.
+- Sensors for temperature, humidity, floor temperature and setpoint, when the room reports them.
+- Binary sensors for low battery, sensor lost, frost protection and heating.
 
 For the controller:
 - Switches for standby and vacation mode, and a date/time for when vacation mode ends.

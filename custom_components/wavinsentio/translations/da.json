@@ -37,6 +37,13 @@
       },
       "frost_protection": {
         "name": "Frostsikring"
+      },
+      "heating": {
+        "name": "Opvarmning",
+        "state": {
+          "on": "Opvarmer",
+          "off": "Inaktiv"
+        }
       }
     },
     "select": {
