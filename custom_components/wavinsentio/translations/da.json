@@ -41,7 +41,7 @@
       "heating": {
         "name": "Opvarmning",
         "state": {
-          "on": "Varmer",
+          "on": "Opvarmer",
           "off": "Inaktiv"
         }
       }
